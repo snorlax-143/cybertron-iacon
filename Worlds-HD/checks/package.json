@@ -1,0 +1,25 @@
+{
+  "name": "miniature-worlds-hd-checks",
+  "version": "2.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node verify.cjs motion files controls",
+    "test:all": "node verify.cjs all",
+    "test:motion": "node verify.cjs motion",
+    "test:models": "node verify.cjs files",
+    "test:animation": "node verify.cjs animation",
+    "test:controls": "node verify.cjs controls",
+    "test:view": "node verify.cjs view",
+    "test:camera": "node verify.cjs camera",
+    "test:speed": "node verify.cjs speed"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright": "1.55.0",
+    "three": "0.188.0"
+  }
+}

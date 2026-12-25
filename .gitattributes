@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Keep the offline package byte-identical across platforms.
+Worlds-HD/checks/requirements.txt -text whitespace=cr-at-eol
+*.glb binary
+*.webp binary

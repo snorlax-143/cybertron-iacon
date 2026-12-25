@@ -1,0 +1,20 @@
+# Keep earlier working copies and local packaging output out of the public site.
+/Iacon-GitHub/
+/Iacon-Prompt-v2.1.md
+/Worlds/
+/*.zip
+/*.partial
+
+# Test captures, dependencies and local caches
+/Worlds-HD/qa/
+node_modules/
+__pycache__/
+.ruff_cache/
+*.py[cod]
+*.log
+*.local
+.env
+.env.*
+*.mp4
+*.mkv
+*.mov

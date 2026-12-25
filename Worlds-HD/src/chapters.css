@@ -1,0 +1,214 @@
+/* Single-file two-chapter shelf. No controls overlay the imagery. */
+#library {
+  max-width: 1472px;
+  padding-top: clamp(24px, 5.1vh, 76px);
+}
+body {
+  background:
+    radial-gradient(ellipse at 22% -15%, #4f302c55, transparent 46%),
+    radial-gradient(ellipse at 89% -10%, #1b496663, transparent 51%), #090e16;
+}
+#library .line {
+  margin: clamp(20px, 4.5vh, 55px) 0 18px;
+}
+@media (min-width: 660px) {
+  #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(18px, 2vw, 34px);
+  }
+}
+#grid .cardInfo {
+  padding: clamp(12px, 1.9vh, 24px) clamp(14px, 1.45vw, 25px) 0;
+}
+#grid .title strong {
+  font-size: clamp(20px, 1.65vw, 30px);
+}
+#grid .english {
+  font-size: 11px;
+}
+#grid .storyCopy {
+  display: block;
+  font-size: clamp(13px, 0.974vw, 16px);
+  color: #b5c3d1;
+  line-height: 1.7;
+  margin-top: 10px;
+  text-wrap: pretty;
+}
+#grid .moments {
+  margin: clamp(12px, 1.46vw, 21px) clamp(14px, 1.45vw, 25px) 0;
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: clamp(3px, 0.44vw, 9px);
+}
+#grid .moments a {
+  min-height: 38px;
+  flex: 1 0 auto;
+  font-size: clamp(13px, 0.96vw, 15px);
+  font-weight: 590;
+  padding: 0 6px;
+  background: #809dc110;
+  color: #d1dce7;
+}
+#grid .moments a:first-child {
+  padding: 0 clamp(10px, 1.15vw, 20px);
+  color: #101622;
+  background: var(--colour);
+  gap: 9px;
+  font-weight: 700;
+}
+#grid .moments a:first-child::before {
+  content: '';
+  border-left: 8px solid;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+#grid .moments a:hover {
+  color: white;
+  background: #49617c54;
+}
+#grid .moments a:first-child:hover {
+  filter: brightness(1.11);
+  color: #101622;
+  background: var(--colour);
+}
+#grid .bottom {
+  margin: 16px clamp(14px, 1.45vw, 25px) 0;
+  padding: 10px 0 12px;
+}
+#grid .bottom .actions {
+  white-space: nowrap;
+  gap: 7px;
+}
+#grid .bottom .tool {
+  font-size: clamp(12px, 0.93vw, 15px);
+  height: 36px;
+}
+#grid .modelMoment {
+  color: #b7cce0;
+  background: #111923;
+  border: 1px solid #364252;
+  border-radius: 7px;
+  padding: 4px 6px;
+  min-height: 31px;
+  font: inherit;
+  font-size: 13px;
+  max-width: 12em;
+}
+#grid .modelMoment:focus-visible {
+  outline: 2px solid var(--colour);
+  outline-offset: 2px;
+}
+#grid .model {
+  color: var(--colour);
+}
+#library .foot {
+  margin-top: clamp(16px, 3.7vh, 48px);
+}
+@media (min-width: 660px) and (max-width: 936px), (max-width: 460px) {
+  #grid .bottom .trigger {
+    display: none;
+  }
+  #grid .bottom .actions {
+    flex: 1;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #grid .bottom .tool {
+    padding-inline: 2px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  #grid .moments a:first-child {
+    padding: 0 9px;
+    gap: 5px;
+  }
+  #grid .moments a {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 0 4px;
+  }
+  #grid .modelMoment {
+    font-size: 12px;
+    padding: 4px 2px;
+  }
+}
+@media (min-width: 660px) and (max-width: 808px), (max-width: 376px) {
+  #grid .tool svg {
+    display: none;
+  }
+  #grid .moments a:first-child::before {
+    display: none;
+  }
+  #grid .moments a {
+    padding-inline: 3px;
+  }
+  #grid .modelMoment {
+    max-width: 111px;
+  }
+}
+@media (min-width: 1100px) and (max-height: 855px) {
+  #library {
+    padding-top: 23px;
+    max-width: max(1056px, 159vh);
+  }
+  #library .line {
+    margin: 19px 0 12px;
+  }
+  #grid .cardInfo {
+    padding-top: 12px;
+  }
+  #grid .storyCopy {
+    margin-top: 6px;
+  }
+  #grid .moments {
+    margin-top: 11px;
+  }
+  #grid .bottom {
+    margin-top: 11px;
+    padding: 6px 0;
+  }
+  #library .foot {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 659px) {
+  #library {
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
+  #library .line {
+    margin: 16px 0 13px;
+  }
+  #library .name h1 {
+    letter-spacing: 0.055em;
+    font-size: 20px;
+  }
+  #library .name {
+    gap: 8px;
+  }
+  #grid .storyCopy {
+    font-size: 13px;
+  }
+  #grid .bottom {
+    padding-block: 6px;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 460px) {
+  #library .tools button {
+    width: 36px;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  #library .tools button span {
+    display: none;
+  }
+}
+@media (max-width: 383px) {
+  #library .name .mark {
+    display: none;
+  }
+  #library .name small {
+    letter-spacing: 0.125em;
+  }
+}

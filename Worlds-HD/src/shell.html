@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0e17" />
+    <meta name="description" content="@INFO" />
+    <title>@CN · @EN | 4K</title>
+    <style>
+      :root {
+        --a: #@ACCENT;
+        --edge: clamp(15px, 2.65vw, 68px);
+        --gb: #0a111cba;
+        --line: #e3f5ff30;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #070d17;
+        color: #fff;
+        width: 100%;
+        height: 100%;
+        font:
+          14px/1.4 'Segoe UI',
+          'Microsoft YaHei',
+          system-ui,
+          sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        overscroll-behavior: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: grab;
+        touch-action: none;
+        outline: none;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      #HUD {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, #04081360, transparent 19%, transparent 79%, #00071869);
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+          env(safe-area-inset-left);
+      }
+      nav,
+      footer,
+      .row,
+      .brand,
+      .group,
+      button {
+        display: flex;
+        align-items: center;
+      }
+      nav,
+      footer {
+        position: absolute;
+        left: max(var(--edge), env(safe-area-inset-left));
+        right: max(var(--edge), env(safe-area-inset-right));
+        justify-content: space-between;
+        gap: 10px;
+      }
+      nav {
+        top: max(var(--edge), env(safe-area-inset-top));
+      }
+      footer {
+        bottom: max(var(--edge), env(safe-area-inset-bottom));
+      }
+      .brand {
+        gap: 15px;
+        text-shadow:
+          0 1px 12px #000b,
+          0 1px 2px #0009;
+      }
+      .brand strong {
+        font-size: clamp(22px, 1.86vw, 38px);
+        line-height: 1.2;
+        letter-spacing: 0.14em;
+        font-weight: 720;
+      }
+      .brand small {
+        display: block;
+        font:
+          600 clamp(9px, 0.7vw, 14px) / 1.1 'Segoe UI',
+          sans-serif;
+        letter-spacing: 0.23em;
+        color: var(--a);
+        margin: 7px 0 0 1px;
+      }
+      #seal {
+        height: clamp(40px, 3.2vw, 63px);
+        width: auto;
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        filter: drop-shadow(0 1px 5px #000b);
+        color: var(--a);
+      }
+      button,
+      input,
+      #guide {
+        pointer-events: auto;
+      }
+      button {
+        position: relative;
+        justify-content: center;
+        gap: 8px;
+        color: #f9fcff;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        font-size: 14px;
+        line-height: 1.1;
+        font-family: inherit;
+        font-weight: 550;
+        border-radius: 50px;
+        transition:
+          color 0.14s,
+          background 0.14s;
+        padding: 0 13px;
+        min-height: 43px;
+        white-space: nowrap;
+        letter-spacing: 0.04em;
+      }
+      button svg {
+        height: 18px;
+        width: 18px;
+        flex-shrink: 0;
+      }
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 3px;
+      }
+      button:hover {
+        background: #f2f7ff20;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button[aria-pressed='true'] {
+        color: var(--a);
+        background: #b1cff824;
+      }
+      .row {
+        gap: 10px;
+      }
+      .group,
+      button.glass,
+      #guide,
+      #toast {
+        background: var(--gb);
+        border: 1px solid var(--line);
+        box-shadow:
+          0 3px 20px #0002,
+          inset 0 1px #fff1;
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+      }
+      .group {
+        padding: 3px;
+        border-radius: 50px;
+        gap: 1px;
+      }
+      .group button {
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 13px;
+      }
+      .group button:has(svg:only-child) {
+        width: 38px;
+      }
+      #res {
+        font:
+          700 13px/1 'Segoe UI',
+          sans-serif;
+        color: var(--a);
+        width: 60px;
+        font-variant-numeric: tabular-nums;
+      }
+      #play {
+        color: #081221;
+        background: var(--a);
+        border: 1px solid #ffffff5e;
+        min-width: 126px;
+        padding: 0 18px;
+        box-shadow: 0 2px 18px #01041a38;
+        font-weight: 700;
+      }
+      #play:hover {
+        filter: brightness(1.15);
+      }
+      #play svg {
+        fill: currentColor;
+        stroke-width: 1.35;
+      }
+      #action svg {
+        color: var(--a);
+      }
+      #cycle {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      #cycle button {
+        min-width: 64px;
+        padding: 0 15px;
+      }
+      #caption {
+        position: absolute;
+        left: var(--edge);
+        bottom: calc(62px + var(--edge));
+        font-size: 15px;
+        font-weight: 600;
+        text-shadow: 0 1px 6px #000;
+        letter-spacing: 0.14em;
+      }
+      #capTime {
+        color: var(--a);
+        margin-right: 14px;
+        font:
+          600 14px 'Consolas',
+          monospace;
+        letter-spacing: 0.04em;
+      }
+      #progress {
+        position: absolute;
+        bottom: 2px;
+        width: 100%;
+        height: 12px;
+        accent-color: var(--a);
+        margin: 0;
+        outline-offset: -2px;
+        cursor: ew-resize;
+      }
+      #guide {
+        position: absolute;
+        right: var(--edge);
+        top: calc(var(--edge) + 57px);
+        border-radius: 19px;
+        width: min(365px, calc(100% - 2 * var(--edge)));
+        overflow: auto;
+        max-height: calc(100% - var(--edge) - 72px);
+        padding: 18px 23px 20px;
+        line-height: 2.12;
+        font-size: 13px;
+      }
+      #guide b {
+        font-size: 17px;
+        letter-spacing: 0.08em;
+      }
+      #guide p {
+        color: #dce8f1;
+        line-height: 1.67;
+        margin: 7px 0 14px;
+      }
+      #guide span {
+        float: right;
+        color: var(--a);
+      }
+      #toast {
+        position: absolute;
+        bottom: calc(var(--edge) + 67px);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 9px 17px;
+        white-space: nowrap;
+        border-radius: 30px;
+        font-size: 13px;
+      }
+      #show {
+        position: fixed;
+        right: 12px;
+        top: 12px;
+        opacity: 0;
+        border-radius: 50%;
+        padding: 10px;
+      }
+      #show:hover,
+      #show:focus-visible,
+      #show.hint {
+        opacity: 1;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #issue {
+        white-space: pre-wrap;
+        position: fixed;
+        inset: 5%;
+        overflow: auto;
+        user-select: text;
+        padding: 20px;
+        background: #080e19eb;
+        color: #fff7cf;
+        border-radius: 15px;
+      }
+      @media (max-width: 1130px) {
+        #cycle {
+          position: static;
+          transform: none;
+        }
+        #cycle button {
+          min-width: auto;
+          padding: 0 11px;
+        }
+        .row {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 850px) {
+        #cycle {
+          position: absolute;
+          bottom: 54px;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+        #cycle button {
+          min-height: 33px;
+          min-width: 62px;
+        }
+        #toast {
+          bottom: calc(var(--edge) + 102px);
+        }
+      }
+      @media (max-width: 650px), (max-height: 480px) {
+        :root {
+          --edge: 12px;
+        }
+        .brand {
+          gap: 9px;
+        }
+        #seal {
+          height: 32px;
+        }
+        .brand strong {
+          font-size: 18px;
+        }
+        .brand small {
+          font-size: 8px;
+          letter-spacing: 0.13em;
+          margin-top: 4px;
+        }
+        .group {
+          padding: 2px;
+          gap: 0;
+        }
+        .group button {
+          min-height: 35px;
+          padding: 0 8px;
+        }
+        .group button:has(svg:only-child) {
+          width: 33px;
+        }
+        #res {
+          width: 47px;
+          font-size: 11px;
+        }
+        button svg {
+          height: 16px;
+          width: 16px;
+        }
+        button {
+          min-height: 39px;
+          padding: 0 11px;
+          font-size: 13px;
+        }
+        #play {
+          min-width: 104px;
+          padding: 0 13px;
+        }
+        #follow span {
+          display: none;
+        }
+        #action {
+          gap: 5px;
+        }
+        #cycle {
+          bottom: 48px;
+        }
+        #caption {
+          bottom: calc(52px + var(--edge));
+          font-size: 13px;
+        }
+        #guide {
+          top: 61px;
+        }
+        #toast {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 520px) {
+        #seal,
+        #turnL,
+        #turnR {
+          display: none;
+        }
+        .brand small {
+          max-width: 140px;
+          font-size: 7px;
+        }
+        .brand strong {
+          letter-spacing: 0.045em;
+          font-size: 17px;
+        }
+        .group button:has(svg:only-child) {
+          width: 31px;
+        }
+        #views {
+          position: absolute;
+          top: 48px;
+          right: 0;
+        }
+        #cycle {
+          max-width: 99%;
+        }
+        #cycle button {
+          min-width: 59px;
+        }
+        .row {
+          gap: 5px;
+        }
+      }
+      @media (max-width: 390px) {
+        #bar button:has(svg:only-child) {
+          width: 29px;
+        }
+        #bar #res {
+          width: 39px;
+        }
+        #bar button {
+          padding: 0 6px;
+        }
+        .brand small {
+          letter-spacing: 0.04em;
+          font-size: 6.8px;
+          max-width: 110px;
+        }
+        .brand strong {
+          font-size: 15px;
+        }
+        #play {
+          padding: 0 10px;
+          min-width: 93px;
+        }
+        #action {
+          padding: 0 9px;
+        }
+        nav {
+          gap: 4px;
+        }
+      }
+      @media (max-width: 337px) {
+        #shot {
+          display: none;
+        }
+        .brand small {
+          display: none;
+        }
+        .brand strong {
+          font-size: 13px;
+        }
+        #action svg {
+          display: none;
+        }
+        #play {
+          min-width: 80px;
+        }
+      }
+      #modes,
+      #roleStrip,
+      #flightHelp {
+        position: absolute;
+        top: calc(max(var(--edge), env(safe-area-inset-top)) + 1px);
+        left: 50%;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      #modes button {
+        height: 37px;
+        min-width: 99px;
+        padding: 0 15px;
+        font-size: 13px;
+        gap: 7px;
+      }
+      #modes button[aria-pressed='true'] {
+        background: var(--a);
+        color: #061323;
+        font-weight: 700;
+      }
+      #modes svg {
+        width: 16px;
+        height: 16px;
+      }
+      #roleStrip,
+      #flightHelp {
+        top: calc(max(var(--edge), env(safe-area-inset-top)) + 54px);
+        padding: 2px 6px 2px 13px;
+        color: #e8f5ff;
+        font-size: 12px;
+        line-height: 26px;
+        background: #060c18c9;
+      }
+      #flightHelp {
+        padding: 3px 14px;
+        pointer-events: none;
+        font-size: 12px;
+      }
+      #flightHelp b {
+        color: var(--a);
+        margin-right: 4px;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+      #actor::before {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-right: 9px;
+        border-radius: 50%;
+        background: var(--a);
+        vertical-align: 2px;
+      }
+      #roleStrip button {
+        flex-direction: row-reverse;
+        color: var(--a);
+        padding: 0 6px 0 12px;
+        min-height: 27px;
+        font-size: 12px;
+        gap: 1px;
+      }
+      #roleStrip button svg {
+        width: 14px;
+      }
+      #pilot {
+        position: absolute;
+        inset: auto var(--edge) calc(var(--edge) + 70px);
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+      }
+      .stick {
+        display: grid;
+        grid-template-columns: repeat(3, 43px);
+        grid-template-rows: repeat(2, 43px);
+        gap: 4px;
+      }
+      .stick button,
+      .rise button {
+        background: #0a111cb8;
+        border: 1px solid #e3f5ff55;
+        color: #fff;
+        border-radius: 15px;
+        box-shadow: inset 0 1px #fff1;
+        touch-action: none;
+        pointer-events: auto;
+        font-size: 19px;
+        min-height: 0;
+        padding: 0;
+        width: 100%;
+        -webkit-touch-callout: none;
+      }
+      .stick button:first-child {
+        grid-column: 2;
+      }
+      .stick button:nth-child(2) {
+        grid-row: 2;
+        grid-column: 1;
+      }
+      .stick button:nth-child(3) {
+        grid-row: 2;
+        grid-column: 2;
+      }
+      .stick button:nth-child(4) {
+        grid-row: 2;
+        grid-column: 3;
+      }
+      .rise {
+        display: grid;
+        grid-template-columns: 64px;
+        grid-template-rows: repeat(2, 43px);
+        gap: 5px;
+      }
+      .rise button {
+        font-size: 12px;
+      }
+      #pilot button.down {
+        background: var(--a);
+        color: #09121d;
+      }
+      @media (min-width: 940px) and (pointer: fine) {
+        #pilot {
+          opacity: 0.41;
+          transition: opacity 0.2s;
+        }
+        #pilot:has(button:hover) {
+          opacity: 1;
+        }
+      }
+      @media (max-width: 1030px) {
+        #modes {
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 59px);
+        }
+        #roleStrip,
+        #flightHelp {
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 111px);
+        }
+      }
+      @media (max-width: 650px), (max-height: 480px) {
+        #modes {
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 48px);
+        }
+        #modes button,
+        #modes #follow {
+          padding: 0 10px;
+          font-size: 12px;
+          min-width: 0;
+          gap: 5px;
+          height: 33px;
+          min-height: 33px;
+        }
+        #modes #follow span {
+          display: inline;
+        }
+        #roleStrip,
+        #flightHelp {
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 95px);
+        }
+        #flightHelp {
+          font-size: 10px;
+          padding: 0 11px;
+        }
+        #pilot {
+          bottom: calc(var(--edge) + 61px);
+        }
+        #toast {
+          max-width: 92vw;
+          font-size: 11px;
+          text-align: center;
+          white-space: normal;
+        }
+      }
+      @media (pointer: coarse) {
+        .deskOnly {
+          display: none !important;
+        }
+      }
+      @media (pointer: fine) {
+        .touchOnly {
+          display: none !important;
+        }
+      }
+      @media (max-height: 480px) and (min-width: 752px) {
+        #modes {
+          top: max(var(--edge), env(safe-area-inset-top));
+        }
+        #modes button,
+        #modes #follow {
+          padding: 0 7px;
+        }
+        #roleStrip,
+        #flightHelp {
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 46px);
+        }
+        #bar button:has(svg:only-child) {
+          width: 30px;
+        }
+        #pilot {
+          bottom: 55px;
+        }
+      }
+      @media (max-height: 385px) {
+        #flightHelp {
+          display: none;
+        }
+      }
+      #guide {
+        z-index: 3;
+      }
+      #roleStrip {
+        position: absolute;
+        max-width: 94vw;
+        gap: 4px;
+      }
+      #actor {
+        font-size: 0;
+      }
+      #roleStrip #solo {
+        border-left: 1px solid #ffffff25;
+        flex-direction: row;
+        border-radius: 0;
+        gap: 5px;
+        color: #eaf4ff;
+        padding-right: 9px;
+      }
+      #roleStrip button {
+        flex-shrink: 0;
+      }
+      @media (max-width: 375px) {
+        #solo svg {
+          display: none;
+        }
+        #roleStrip #solo {
+          padding: 0 5px;
+        }
+        #actor::before {
+          display: none;
+        }
+      }
+      @media (max-width: 340px) {
+        #swap svg {
+          display: none;
+        }
+      }
+      #roleStrip #editActor {
+        padding: 0 7px;
+        color: #e4f7fc;
+        font-weight: 600;
+      }
+      @media (max-width: 430px) {
+        .framed #roleStrip {
+          gap: 2px;
+          padding-inline: 7px;
+        }
+        .framed #roleStrip button {
+          padding: 0 5px;
+          min-height: 32px;
+        }
+        .framed #roleStrip #solo {
+          padding: 0 4px 0 9px;
+        }
+        .framed #roleStrip svg {
+          display: none;
+        }
+        .framed #actor::before {
+          display: none;
+        }
+      }
+      #subjects {
+        max-width: 58vw;
+        min-width: 3em;
+        border: 0;
+        outline-offset: 2px;
+        background: transparent;
+        color: #f0f7ff;
+        font-size: 12px;
+        font-family: inherit;
+        cursor: pointer;
+        padding: 3px 1px;
+        pointer-events: auto;
+      }
+      #subjects option {
+        background: #0e1927;
+        color: white;
+      }
+      #guide .actions {
+        display: flex;
+        gap: 6px;
+        padding: 2px 0 11px;
+      }
+      #guide .actions button {
+        display: block;
+        padding: 0 10px;
+        flex: 1;
+        font-size: 12px;
+        white-space: nowrap;
+        background: #ffffff15;
+        border: 1px solid #ffffff3d;
+        height: 33px;
+      }
+      #guide .actions #saveModel {
+        color: var(--a);
+        border-color: var(--a);
+      }
+      @media (max-width: 410px) {
+        #model {
+          display: none;
+        }
+      }
+      @media (max-width: 520px) {
+        #night {
+          padding: 0 4px;
+        }
+      }
+      .optics {
+        display: flex;
+        gap: 9px;
+        padding-top: 11px;
+      }
+      .optics button {
+        border: 1px solid #ffffff35;
+        font-size: 12px;
+        height: 32px;
+        padding: 0 11px;
+        flex: 1;
+        white-space: nowrap;
+      }
+      .optics button[aria-pressed='true'] {
+        border-color: var(--a);
+      }
+      #guide {
+        overflow: auto;
+        max-height: calc(100dvh - 108px);
+      }
+      #return {
+        display: none;
+      }
+      .framed .brand {
+        pointer-events: auto;
+        cursor: pointer;
+        gap: 10px;
+        line-height: 1.1;
+      }
+      .framed #seal {
+        display: none;
+      }
+      .framed #return {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 37px;
+        height: 37px;
+        flex-shrink: 0;
+        border: 1px solid #f6fcff42;
+        background: #0d1526cb;
+        color: #fff;
+        border-radius: 50%;
+        padding: 0;
+      }
+      .framed #return svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        stroke-width: 1.8;
+      }
+      .framed #return:hover {
+        background: var(--a);
+        color: #0a1424;
+      }
+      @media (max-width: 545px) {
+        .framed #return {
+          width: 30px;
+          height: 30px;
+        }
+        .framed .brand {
+          gap: 6px;
+        }
+        .framed .brand small {
+          display: none;
+        }
+        .framed .brand strong {
+          font-size: 14px;
+          letter-spacing: 0.01em;
+        }
+      }
+      @media (max-width: 365px) {
+        .framed .brand strong {
+          font-size: 12px;
+        }
+      }
+      /* Keep the face and the forward path visible in a short landscape view. */
+      @media (min-width: 552px) and (max-height: 660px) and (orientation: landscape) {
+        :root {
+          --edge: 12px;
+        }
+        #modes {
+          top: max(var(--edge), env(safe-area-inset-top));
+        }
+        #modes button,
+        #modes #follow {
+          height: 34px;
+          min-height: 34px;
+          min-width: 0;
+          padding: 0 9px;
+          font-size: 12px;
+          gap: 5px;
+        }
+        #modes #follow span {
+          display: inline;
+        }
+        #bar {
+          gap: 0;
+          padding: 2px;
+        }
+        #bar button:has(svg:only-child) {
+          width: 32px;
+          padding: 0;
+        }
+        #bar button {
+          min-height: 35px;
+        }
+        #res {
+          width: 46px;
+          padding: 0;
+          font-size: 11px;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .brand strong {
+          font-size: 17px;
+          letter-spacing: 0.04em;
+        }
+        .brand small {
+          font-size: 8px;
+          letter-spacing: 0.11em;
+          margin-top: 4px;
+        }
+        #seal {
+          height: 34px;
+        }
+        #roleStrip {
+          display: grid;
+          grid-template-columns: repeat(2, auto);
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 48px);
+          left: max(var(--edge), env(safe-area-inset-left));
+          transform: none;
+          padding: 5px;
+          gap: 1px;
+          border-radius: 13px;
+        }
+        .framed #roleStrip {
+          grid-template-columns: repeat(3, auto);
+        }
+        #roleStrip #actor {
+          display: none;
+        }
+        #roleStrip #subjects {
+          grid-column: 1/-1;
+          max-width: 100%;
+          width: 100%;
+          height: 29px;
+          padding-inline: 8px;
+        }
+        #roleStrip button,
+        #roleStrip #editActor,
+        #roleStrip #solo {
+          padding-inline: 7px;
+          min-height: 29px;
+        }
+        #roleStrip #solo {
+          padding-left: 10px;
+        }
+        #roleStrip #swap svg {
+          display: none;
+        }
+        #flightHelp {
+          top: calc(max(var(--edge), env(safe-area-inset-top)) + 48px);
+        }
+        #cycle {
+          position: static;
+          transform: none;
+          gap: 0;
+          padding: 2px;
+        }
+        #cycle button {
+          font-size: 12px;
+          min-width: 0;
+          padding: 0 9px;
+        }
+        footer button {
+          font-size: 12px;
+        }
+        footer .group button:has(svg:only-child) {
+          width: 32px;
+          padding: 0;
+        }
+        #play {
+          min-width: 94px;
+          padding-inline: 9px;
+        }
+        #action {
+          padding-inline: 9px;
+        }
+        footer {
+          gap: 5px;
+        }
+      }
+      @media (min-width: 552px) and (max-width: 748px) and (orientation: landscape) {
+        #modes svg {
+          display: none;
+        }
+        #modes button,
+        #modes #follow {
+          padding-inline: 8px;
+        }
+        #modes {
+          gap: 0;
+          padding: 2px;
+        }
+        #bar #model {
+          display: none;
+        }
+        #bar button:has(svg:only-child) {
+          width: 31px;
+        }
+        #cycle button {
+          padding-inline: 7px;
+        }
+        #roleStrip #solo svg {
+          display: none;
+        }
+        #roleStrip #solo {
+          padding-inline: 6px;
+        }
+      }
+      @media (min-width: 552px) and (max-width: 621px) and (orientation: landscape) {
+        .brand small,
+        #seal,
+        #action svg {
+          display: none;
+        }
+        .brand strong {
+          font-size: 14px;
+        }
+        #bar button:has(svg:only-child) {
+          width: 29px;
+        }
+        #bar #res {
+          width: 39px;
+          font-size: 10px;
+        }
+        #play {
+          min-width: 82px;
+        }
+        #cycle button {
+          padding-inline: 6px;
+        }
+      }
+      #layers {
+        position:absolute; left:50%; transform:translateX(-50%);
+        top:calc(max(var(--edge),env(safe-area-inset-top)) + 55px);
+        background:#060e1de0; padding:3px; gap:1px; border-radius:24px;
+      }
+      #layers button { height:32px; min-height:32px; padding:0 12px; font-size:12px; letter-spacing:.04em }
+      #layers button:nth-child(4) { margin-left:9px }
+      #layers button:nth-child(4)::before {
+        content:""; position:absolute; left:-6px; top:26%; bottom:26%; width:1px; background:#e6fdff3d
+      }
+      #layers button[aria-pressed="true"] { color:var(--a); background:#84e7ff28; box-shadow: inset 0 0 0 1px #a3e7ff2f }
+      #layers span { font:600 10px 'Segoe UI',sans-serif; color:var(--a); opacity:.86; margin-right:-3px }
+      @media(max-width:1030px){#layers { top:calc(max(var(--edge),env(safe-area-inset-top)) + 111px)}}
+      @media(max-width:650px),(max-height:480px){
+        #layers { top:calc(max(var(--edge),env(safe-area-inset-top)) + 94px)}
+        #layers button {padding-inline:9px}
+        #layers span {display:none}
+      }
+      @media(max-width:340px){#layers button {padding-inline:8px}}
+      @media(min-width:552px) and (max-height:660px) and (orientation:landscape){
+        #layers { top:calc(max(var(--edge),env(safe-area-inset-top)) + 46px)}
+        #layers button { font-size:11px;padding-inline:8px;height:27px;min-height:27px }
+        #layers span {display:none}
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" tabindex="0" aria-label="@CN。拖动旋转，滚轮或双指缩放，双击聚焦。"></canvas>
+    <section id="HUD">
+      <nav>
+        <div class="brand">
+          <button type="button" id="return" title="返回场景库" aria-label="返回场景库">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
+          </button>
+          <svg id="seal" viewBox="0 0 48 48" aria-hidden="true"></svg>
+          <div><strong>@CN</strong><small>@EN</small></div>
+        </div>
+        <div class="group" id="bar">
+          <button id="res"></button><button id="model"></button><button id="pause"></button><button id="shot"></button
+          ><button id="hide"></button><button id="help"></button>
+        </div>
+      </nav>
+      <div id="modes" class="group" role="group" aria-label="观察模式">
+        <button id="overview"></button><button id="follow"></button><button id="drone"></button>
+      </div>
+      <div id="layers" class="group" role="group" aria-label="真理号分层透视" hidden></div>
+      <div id="roleStrip" class="group" hidden>
+        <span id="actor" role="status"></span
+        ><select id="subjects" aria-label="选择跟随角色"></select
+        ><button id="swap"></button><button id="editActor" hidden></button><button id="solo"></button>
+      </div>
+      <div id="flightHelp" class="group" hidden>
+        <span class="deskOnly"><b>WASD</b> 飞行　<b>E</b> 上升　<b>Q</b> 下降　<b>Shift</b> 加速　拖动转向</span>
+        <span class="touchOnly">左侧移动　右侧升降　拖动转向</span>
+      </div>
+      <div id="pilot" hidden>
+        <div class="stick">
+          <button data-pilot="KeyW" aria-label="前进">↑</button>
+          <button data-pilot="KeyA" aria-label="左移">←</button>
+          <button data-pilot="KeyS" aria-label="后退">↓</button>
+          <button data-pilot="KeyD" aria-label="右移">→</button>
+        </div>
+        <div class="rise"><button data-pilot="KeyE">上升</button><button data-pilot="KeyQ">下降</button></div>
+      </div>
+      <footer>
+        <div class="row"><button id="play"></button><button id="action" class="glass"></button></div>
+        <div class="group" id="cycle"></div>
+        <div class="group"><button id="turnL"></button><button id="home"></button><button id="turnR"></button></div>
+      </footer>
+      <div id="caption" hidden><span id="capTime"></span><span id="chapter"></span></div>
+      <input id="progress" aria-label="导览时间" type="range" min="0" max="46" step=".0333333" value="0" hidden />
+      <div id="guide" hidden>
+        <b>@CN</b>
+        <p>@INFO</p>
+        <div class="actions">
+          <button id="saveModel">B　导出当前模型 GLB</button><button id="night" hidden>N　切换昼夜</button>
+        </div>
+        <div><span>O / F / V</span>斜俯视 / 随机跟随 / 无人机</div>
+        <div><span>F / J</span>换一个角色 / 单独导出角色</div>
+        <div id="poseHelp" hidden><span>M</span>在模型库调整此刻的姿态</div>
+        <div><span>拖动 / 右键拖动</span>环视 / 平移</div>
+        <div><span>滚轮或双指</span>缩放</div>
+        <div><span>点按物体</span>触发动作</div>
+        <div><span>双击 / 双触</span>对焦到物体</div>
+        <div id="hintLine"></div>
+        <div><span>1 · 2 · 3 · 4</span>切换机位</div>
+        <div><span>← → / R</span>转向 / 返回主视角</div>
+        <div><span>T / 空格</span>导览 / 暂停</div>
+        <div><span>[　] / ,　.</span>分镜 / 逐帧</div>
+        <div><span>U / P</span><label id="printHint">切换画质 / 保存原图</label></div>
+        <p>
+          无人机用 WASD 飞行，E 上升、Q 下降。按住 Shift 加速，拖动或用方向键转向，X
+          触发动作。触屏可直接按住方向键飞行。Esc 返回斜俯视。
+        </p>
+        <div><span>H</span>隐藏界面</div>
+        <div class="optics">
+          <button id="rays" aria-label="切换反射光追">L　反射光追</button
+          ><button id="volume" aria-label="切换高斯泼溅">G　高斯泼溅</button>
+        </div>
+      </div>
+      <div id="toast" role="status" hidden></div>
+    </section>
+    <button id="show" class="glass" hidden></button>
+    <pre id="issue" hidden></pre>
+    <script>
+      'use strict';
+      (() => {
+        const $ = (id) => document.getElementById(id),
+          canvas = $('stage');
+        function fail(e) {
+          $('issue').hidden = false;
+          $('issue').textContent = '场景没有正常启动，请检查 WebGL 2 和硬件加速。\n\n' + (e.stack || e);
+          console.error(e);
+        }
+        try {
+          __CODE__;
+        } catch (e) {
+          fail(e);
+        }
+      })();
+    </script>
+  </body>
+</html>

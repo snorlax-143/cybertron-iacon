@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <title>微缩世界 · 八景</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090d13;
+        --paper: #121922;
+        --ice: #94e5f0;
+        --muted: #96a6b8;
+        --edge: #28323f;
+        --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+      }
+      body {
+        color: #f2f6fa;
+        font:
+          15px/1.5 'Segoe UI Variable',
+          'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        background: radial-gradient(80% 450px at 29% 0%, #13213195, transparent), var(--bg);
+        min-height: 100vh;
+      }
+      svg {
+        height: 1.27em;
+        width: 1.27em;
+        stroke: currentColor;
+        stroke-width: 1.65;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+        flex-shrink: 0;
+      }
+      button,
+      a,
+      select {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button,
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: 0;
+        border-radius: 8px;
+        padding: 0;
+        gap: 8px;
+        text-decoration: none;
+        transition:
+          color 0.2s,
+          background 0.2s,
+          box-shadow 0.2s;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      select:focus-visible {
+        outline: 3px solid var(--ice);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.53;
+        cursor: wait;
+      }
+      #library {
+        width: min(92vw, 1672px);
+        margin: auto;
+        padding: max(3vh, 24px) 0 22px;
+      }
+      .mast,
+      .name,
+      .tools,
+      .line,
+      .foot,
+      .actions,
+      .bar,
+      .bottom,
+      .switch {
+        display: flex;
+        align-items: center;
+      }
+      .mast {
+        justify-content: space-between;
+        gap: 18px;
+        position: relative;
+      }
+      .name {
+        gap: 14px;
+      }
+      .mark {
+        color: var(--ice);
+        width: clamp(43px, 3.3vw, 60px);
+        height: auto;
+        stroke-width: 1.85;
+        filter: drop-shadow(0 0 11px #80e5f534);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(23px, 1.8vw, 34px);
+        letter-spacing: 0.13em;
+        line-height: 1.25;
+        font-weight: 670;
+      }
+      .name small {
+        display: block;
+        font-size: clamp(8.5px, 0.62vw, 12px);
+        letter-spacing: 0.235em;
+        font-weight: 610;
+        color: #8eabbf;
+        margin-top: 4px;
+        padding-left: 1px;
+      }
+      .switch {
+        gap: 4px;
+        padding: 5px;
+        border: 1px solid #2a3543;
+        background: #0b111ac9;
+        box-shadow: 0 8px 34px #0002;
+        border-radius: 16px;
+      }
+      .switch button {
+        height: 39px;
+        color: #bdc8d7;
+        font-weight: 560;
+        font-size: 14px;
+        padding: 0 19px;
+        border-radius: 11px;
+        gap: 9px;
+        white-space: nowrap;
+      }
+      .switch button[aria-pressed='true'] {
+        background: #daeff5;
+        color: #102132;
+        box-shadow: 0 2px 9px #0003;
+      }
+      .tools {
+        gap: 6px;
+      }
+      .tools button,
+      .tool,
+      .foot button {
+        color: #c0cedc;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        font-size: 14px;
+        height: 39px;
+        padding: 0 12px;
+      }
+      .tools button {
+        background: #ffffff06;
+        border-color: #ffffff0e;
+      }
+      .line {
+        justify-content: space-between;
+        color: #a4b2c2;
+        font-size: 13px;
+        margin: clamp(22px, 3.4vh, 49px) 0 16px;
+        gap: 12px;
+      }
+      .line p {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+      .line strong {
+        font-weight: 590;
+        color: #c7d8e6;
+        letter-spacing: 0.04em;
+      }
+      .line strong i {
+        font: 14px var(--mono);
+        color: var(--ice);
+        font-style: normal;
+      }
+      .line p::before {
+        content: '';
+        width: 16px;
+        height: 2px;
+        background: var(--ice);
+        border-radius: 1px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: clamp(14px, 1.43vw, 25px);
+      }
+      article {
+        border-radius: 16px;
+        box-shadow: 0 9px 24px #0002;
+        background: linear-gradient(145deg, #19212c, #101721);
+        border: 1px solid #27313e;
+        min-width: 0;
+        isolation: isolate;
+        transition:
+          box-shadow 0.23s,
+          border-color 0.23s;
+      }
+      .visit {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        overflow: hidden;
+        text-align: left;
+        border-radius: 15px 15px 0 0;
+      }
+      .art {
+        display: block;
+        position: relative;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        background: #0d131c;
+        width: 100%;
+      }
+      .art img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition:
+          opacity 0.43s,
+          transform 0.9s cubic-bezier(0.18, 0.62, 0.24, 1);
+      }
+      .art .second {
+        opacity: 0;
+      }
+      [data-mode='follow'] .second {
+        opacity: 1;
+      }
+      .art::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, #070b1226, transparent 20%, transparent 70%, #0b101a40);
+        pointer-events: none;
+      }
+      .badge,
+      .open {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #070c16a6;
+        backdrop-filter: blur(10px);
+        border: 1px solid #ffffff24;
+        color: #fff;
+        z-index: 1;
+      }
+      .badge {
+        left: 14px;
+        top: 14px;
+        gap: 6px;
+        font: 600 12px var(--mono);
+        border-radius: 7px;
+        height: 26px;
+        padding: 0 9px;
+        letter-spacing: 0.06em;
+      }
+      .badge b {
+        display: block;
+        width: 5px;
+        height: 5px;
+        background: var(--colour);
+        border-radius: 50%;
+      }
+      .open {
+        right: 14px;
+        bottom: 14px;
+        border-radius: 50%;
+        height: 36px;
+        width: 36px;
+        transition:
+          background 0.22s,
+          color 0.22s,
+          transform 0.2s;
+      }
+      .open svg {
+        width: 19px;
+        height: 19px;
+      }
+      .cardInfo {
+        display: block;
+        padding: 16px 18px 0;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .title strong {
+        font-size: clamp(18px, 1.41vw, 25px);
+        line-height: 1.39;
+        letter-spacing: 0.021em;
+        font-weight: 670;
+      }
+      .english {
+        color: var(--colour);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.17em;
+        display: block;
+        margin-top: 3px;
+      }
+      .count {
+        font-size: 12px;
+        color: #a7b7c8;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .count svg {
+        font-size: 12px;
+      }
+      .bottom {
+        justify-content: space-between;
+        gap: 10px;
+        margin: 14px 17px 0;
+        padding: 9px 0 11px;
+        border-top: 1px solid #ffffff10;
+      }
+      .bottom .tool {
+        padding: 0 7px;
+        gap: 6px;
+        height: 30px;
+        font-size: 12px;
+      }
+      .bottom .tool:first-child {
+        margin-left: -7px;
+      }
+      .bottom .trigger {
+        font-size: 12px;
+        color: #b5c6d6;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        padding: 0 5px;
+        margin-right: -4px;
+      }
+      .bottom .trigger svg {
+        color: var(--colour);
+        font-size: 11px;
+      }
+      .actions {
+        gap: 4px;
+      }
+      .foot {
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 12px;
+        color: #899aad;
+        margin-top: 21px;
+      }
+      .foot small {
+        font: 12px var(--mono);
+        letter-spacing: 0.025em;
+      }
+      .foot b {
+        font-weight: 500;
+        color: #9daebf;
+      }
+      #status {
+        background: #182331;
+        color: white;
+        font-size: 14px;
+        border: 1px solid #485b6e;
+        border-radius: 10px;
+        box-shadow: 0 15px 51px #0008;
+        position: fixed;
+        left: 50%;
+        bottom: max(27px, env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        padding: 13px 21px;
+        width: max-content;
+        max-width: 90%;
+        z-index: 15;
+        pointer-events: none;
+      }
+      #stageHost {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 10;
+      }
+      #stageHost iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        border: 0;
+        opacity: 0;
+        transition: opacity 0.21s;
+      }
+      #stageHost.ready iframe {
+        opacity: 1;
+      }
+      .loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 17px;
+        flex-direction: column;
+        height: 100%;
+        font-size: 16px;
+        letter-spacing: 0.12em;
+      }
+      #stageHost.ready .loading {
+        display: none;
+      }
+      .loading span {
+        color: #8faabe;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .loading svg {
+        width: 49px;
+        height: 49px;
+        stroke-width: 1.13;
+        color: var(--ice);
+      }
+      .loading::after {
+        content: '';
+        width: 124px;
+        height: 2px;
+        display: block;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #33465d 5%, var(--ice) 50%, #33465d 95%);
+        background-size: 200% 100%;
+        animation: sweep 1s linear infinite;
+      }
+      @keyframes sweep {
+        from {
+          background-position: 100%;
+        }
+        to {
+          background-position: -100%;
+        }
+      }
+      body.busy {
+        overflow: hidden;
+      }
+      dialog {
+        color: inherit;
+        background: #101722;
+        border: 1px solid #364556;
+        box-shadow: 0 30px 110px #0009;
+        max-height: min(87dvh, 850px);
+        width: min(92vw, 740px);
+        padding: 23px 25px 24px;
+        border-radius: 20px;
+      }
+      dialog::backdrop {
+        background: #030812b9;
+        backdrop-filter: blur(6px);
+      }
+      dialog .bar {
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 19px;
+      }
+      dialog h2 {
+        font-size: 22px;
+        letter-spacing: 0.04em;
+      }
+      .close {
+        background: #ffffff0a;
+        border-radius: 50%;
+        width: 34px;
+        height: 34px;
+      }
+      #instructions {
+        display: grid;
+        gap: 8px;
+      }
+      .helpLine {
+        display: grid;
+        grid-template-columns: 7.7em 1fr;
+        gap: 12px;
+        border-top: 1px solid var(--edge);
+        padding: 12px 0 4px;
+        font-size: 14px;
+        color: #bcc9d7;
+        line-height: 1.8;
+      }
+      .helpLine b {
+        color: var(--ice);
+        font-weight: 600;
+      }
+      #promptTab {
+        width: 100%;
+        padding: 10px 14px;
+        background: #0a1019;
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+      }
+      #brief {
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.93;
+        white-space: pre-wrap;
+        overflow: auto;
+        color: #cbd6e1;
+        max-height: 47dvh;
+        border-bottom: 1px solid var(--edge);
+        padding: 0 12px 16px 0;
+        margin: 16px 0;
+      }
+      #texts .actions {
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      #texts .tool {
+        background: #192635;
+      }
+      #texts .primary {
+        background: #b9edf5;
+        color: #0a1421;
+      }
+      #notice {
+        color: var(--ice);
+        font-size: 12px;
+        margin-right: auto;
+      }
+      @media (hover: hover) {
+        .switch button[aria-pressed='false']:hover,
+        .tools button:hover,
+        .tool:hover,
+        .close:hover {
+          background: #ffffff10;
+          color: #f8fbff;
+          border-color: #ffffff1c;
+        }
+        article:has(.visit:hover) {
+          border-color: color-mix(in srgb, var(--colour) 65%, #27313e);
+          box-shadow: 0 15px 30px #0004;
+        }
+        .visit:hover .art img {
+          transform: scale(1.044);
+        }
+        .visit:hover .open,
+        .visit:focus-visible .open {
+          background: var(--colour);
+          color: #08121e;
+          transform: translate(1px, -2px);
+        }
+        #texts .tool:hover {
+          filter: brightness(1.13);
+        }
+      }
+      @media (min-width: 1200px) and (max-height: 900px) {
+        #library {
+          max-width: max(1110px, 157vh);
+          padding-top: 22px;
+        }
+        .line {
+          margin: 18px 0 13px;
+        }
+        .grid {
+          gap: 16px;
+        }
+        .cardInfo {
+          padding: 11px 16px 0;
+        }
+        .bottom {
+          margin: 10px 15px 0;
+          padding: 6px 0 8px;
+        }
+        .title strong {
+          font-size: 19px;
+        }
+        .foot {
+          margin-top: 13px;
+        }
+      }
+      @media (min-width: 1120px) {
+        .switch {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+      }
+      @media (min-width: 1101px) and (max-height: 820px) {
+        #library {
+          padding: 13px 0 7px;
+          max-width: clamp(1010px, 148vh, 1248px);
+        }
+        .line {
+          margin: 11px 0 9px;
+        }
+        .grid {
+          gap: 14px;
+        }
+        .cardInfo {
+          padding: 9px 13px 0;
+        }
+        .title strong {
+          font-size: 18px;
+        }
+        .english {
+          font-size: 9px;
+          margin-top: 1px;
+        }
+        .bottom {
+          margin: 7px 12px 0;
+          padding: 3px 0 4px;
+        }
+        .foot {
+          display: none;
+        }
+      }
+      @media (min-width: 1200px) and (min-height: 901px) and (max-height: 1140px) {
+        #library {
+          max-width: min(92vw, 153vh);
+          padding-top: 2.35vh;
+          padding-bottom: 1.25vh;
+        }
+        .line {
+          margin: 2.38vh 0 1.35vh;
+        }
+        .cardInfo {
+          padding: 1.4vh 18px 0;
+        }
+        .bottom {
+          margin-top: 1.1vh;
+          padding: 7px 0 9px;
+        }
+        .foot {
+          margin-top: 15px;
+        }
+      }
+      @media (max-width: 1100px) {
+        .switch button {
+          padding: 0 14px;
+          height: 36px;
+        }
+        .tools button {
+          padding: 0 9px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 920px) {
+        #library {
+          width: 93vw;
+        }
+        .tools button {
+          width: 38px;
+          padding: 0;
+        }
+        .tools button span {
+          display: none;
+        }
+        .switch button {
+          padding: 0 12px;
+          font-size: 13px;
+        }
+        .name {
+          gap: 9px;
+        }
+      }
+      @media (max-width: 740px) {
+        #library {
+          padding-top: calc(env(safe-area-inset-top) + 17px);
+        }
+        .mast {
+          flex-wrap: wrap;
+          gap: 16px;
+        }
+        .switch {
+          order: 3;
+          width: 100%;
+          padding: 4px;
+        }
+        .switch button {
+          flex: 1;
+          padding: 0 6px;
+          height: 35px;
+          gap: 6px;
+        }
+        .tools button {
+          width: auto;
+          padding: 0 7px;
+        }
+        .tools button span {
+          display: inline;
+          font-size: 12px;
+        }
+        .line {
+          margin: 13px 0;
+          font-size: 12px;
+        }
+        .line strong {
+          display: none;
+        }
+        .title strong {
+          font-size: 17px;
+        }
+        .cardInfo {
+          padding: 12px 13px 0;
+        }
+        .bottom {
+          margin: 11px 12px 0;
+          padding: 6px 0 8px;
+        }
+        .helpLine {
+          grid-template-columns: 1fr;
+          gap: 3px;
+          font-size: 13px;
+        }
+        dialog {
+          padding: 15px;
+        }
+        #texts .tool {
+          padding: 0 9px;
+          font-size: 12px;
+        }
+        .foot {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .foot small {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 659px) {
+        #library {
+          width: calc(100vw - 32px);
+          padding-bottom: calc(28px + env(safe-area-inset-bottom));
+        }
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        .name h1 {
+          font-size: 21px;
+        }
+        .name small {
+          font-size: 8px;
+        }
+        .tools button:last-child {
+          width: 34px;
+        }
+        .tools button:last-child span {
+          display: none;
+        }
+        .art img {
+          object-position: 50% 49%;
+        }
+        .title strong {
+          font-size: 19px;
+        }
+        .tools {
+          gap: 4px;
+        }
+        .mark {
+          width: 39px;
+        }
+        .bottom .tool {
+          height: 36px;
+        }
+      }
+      @media (max-width: 370px) {
+        .tools button span {
+          display: none;
+        }
+        .switch button {
+          gap: 4px;
+          padding: 0;
+          font-size: 12px;
+        }
+        #texts .tool svg {
+          display: none;
+        }
+      }
+      @media (min-width:1101px){
+        #library { width:min(94vw,1792px);max-width:min(94vw,201vh) }
+        .grid {gap:clamp(14px,1.31vw,24px)}
+        .cardInfo { padding-top:clamp(10px,1.35vh,16px) }
+        .bottom {margin-top:clamp(8px,1.21vh,16px);padding-block:clamp(5px,.79vh,11px)}
+      }
+      @media (min-width:1101px) and (max-width:1420px){
+        .cardInfo {padding-inline:12px}
+        .bottom { margin-inline:12px;gap:1px }
+        .bottom .tool {font-size:11px; gap:4px; padding-inline:5px}
+        .bottom .tool:first-child {margin-left:-5px}
+        .bottom .trigger { margin-right:-5px }
+        .actions {gap:1px}
+        .count { font-size:11px; gap:4px }
+        .english {font-size:9px;letter-spacing:.134em}
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-mode="overview">
+    <main id="library">
+      <header class="mast">
+        <div class="name">
+          <svg viewBox="0 0 48 48" class="mark" aria-hidden="true">
+            <path d="M4 31 24 42 44 31M4 24 24 35 44 24M4 17 24 28 44 17 24 6Z" />
+            <path d="M24 28V42M14 12 34 23M14 23 34 12M4 17V31M44 17V31" opacity=".7" />
+            <path d="M24 6 34 12 24 17 14 12Z" fill="#94e5f0" />
+          </svg>
+          <div>
+            <h1>微缩世界</h1>
+            <small>MINIATURE WORLDS</small>
+          </div>
+        </div>
+        <div class="switch" role="group" aria-label="进入场景时的观测模式">
+          <button data-view="overview" aria-pressed="true" title="斜俯视 · O">
+            <svg viewBox="0 0 24 24"><path d="M2 11 12 5 22 11 12 17ZM3 15 12 21 21 15M8 7 12 4 16 7" /></svg>斜俯视
+          </button>
+          <button data-view="follow" aria-pressed="false" title="随机跟随 · F">
+            <svg viewBox="0 0 24 24">
+              <path d="M8 3H3V8M16 3H21V8M3 16V21H8M21 16V21H16" />
+              <circle cx="12" cy="12" r="4" /></svg
+            >随机跟随
+          </button>
+          <button data-view="drone" aria-pressed="false" title="无人机 · V">
+            <svg viewBox="0 0 24 24">
+              <path d="m7 7 10 10M7 17 17 7M9 11H15V14H9Z" />
+              <circle cx="5" cy="5" r="3" />
+              <circle cx="5" cy="19" r="3" />
+              <circle cx="19" cy="5" r="3" />
+              <circle cx="19" cy="19" r="3" /></svg
+            >无人机
+          </button>
+        </div>
+        <div class="tools">
+          <button id="openBench" title="角色模型库" aria-label="角色模型库">
+            <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg
+            ><span>模型库</span>
+          </button>
+          <button id="prompts" title="创作提示词" aria-label="创作提示词">
+            <svg viewBox="0 0 24 24"><path d="M5 8 2 12 5 16M19 8 22 12 19 16M14 5 10 19" /></svg><span>提示词</span>
+          </button>
+          <button id="help" aria-label="操作说明" title="操作说明">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.3M12 16.5v.2" /></svg
+            ><span>操作说明</span>
+          </button>
+        </div>
+      </header>
+      <div class="line">
+        <p id="hint" aria-live="polite"></p>
+        <strong id="summary"></strong>
+      </div>
+      <section class="grid" aria-label="选择三维场景" id="grid"></section>
+      <footer class="foot">
+        <b>进入场景后，点击左上角返回。</b><small>WebGL 2 &nbsp; / &nbsp; glTF 2.0 &nbsp; / &nbsp; 离线可用</small>
+      </footer>
+    </main>
+    <section id="stageHost" hidden>
+      <div class="loading" role="status">
+        <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg
+        ><strong id="current"></strong><span>正在构建三维场景</span>
+      </div>
+    </section>
+    <dialog aria-labelledby="dialogTitle" id="sheet">
+      <div class="bar">
+        <h2 id="dialogTitle"></h2>
+        <button class="close" aria-label="关闭">
+          <svg viewBox="0 0 24 24"><path d="M6 6 18 18M6 18 18 6" /></svg>
+        </button>
+      </div>
+      <div id="instructions" hidden>
+        <div class="helpLine">
+          <b>斜俯视　O</b><span>拖动旋转，滚轮或双指缩放，双击靠近。右键拖动平移。单击场景或按 X 触发动作。</span>
+        </div>
+        <div class="helpLine">
+          <b>随机跟随　F</b
+          ><span
+            >按 F 换一个角色，或直接从名单里选择。拖动改变跟随角度，双击恢复原距离和角度。按 M
+            定格当前角色并调整姿态，返回后继续跟随。</span
+          >
+        </div>
+        <div class="helpLine">
+          <b>无人机　V</b
+          ><span
+            >WASD 移动，E 上升，Q 下降。拖动或用方向键转向，按住 Shift
+            加速。触屏可同时按住方向和升降键。暂停时仍能飞行。</span
+          >
+        </div>
+        <div class="helpLine">
+          <b>地球与真理号</b><span>按 T 看导览，结尾可以接着看另一章。登船后，用顶部按钮或 Z 切换船体、剖面、展开和单层视图。暂停时也能拆开甲板并导出。</span>
+        </div>
+        <div class="helpLine">
+          <b>模型库</b
+          ><span
+            >「调姿」中点选关节，旋转部件后可下载新姿态。分解只用于查看。「动作」中可拖进度、慢放，下载带关键帧的
+            GLB。点「跟随」进入场景。</span
+          >
+        </div>
+        <div class="helpLine">
+          <b>网页与模型</b
+          ><span
+            >卡片下方可下载独立的 HTML 或完整的 GLB 2.0 场景。进入后，B 保存此刻的整景，跟随时用 J
+            保存当前角色。两者保留当前姿态，粒子与光效由网页实时绘制。</span
+          >
+        </div>
+        <div class="helpLine">
+          <b>时间与画面</b
+          ><span
+            >空格暂停，T 启动导览，1 至 4 切换机位。H 隐藏界面，P 保存最高 4K 原图，U 切换画质。赛博坦用 N
+            切换昼夜。按 R 重置模拟。</span
+          >
+        </div>
+      </div>
+      <div id="texts" hidden>
+        <select id="promptTab" aria-label="选择场景提示词"></select>
+        <pre id="brief" tabindex="0"></pre>
+        <div class="actions">
+          <span id="notice" role="status"></span><button id="all" class="tool">全部下载</button
+          ><button class="tool primary" id="copy">复制提示词</button>
+        </div>
+      </div>
+    </dialog>
+    <!-- BENCH -->
+    <aside id="status" hidden role="status"></aside>
+    <script>
+      'use strict';
+      const worlds = __WORLDS__,
+        assembler = __MODEL__,
+        texts = __TEXTS__;
+      __STUDIO__;
+    </script>
+  </body>
+</html>

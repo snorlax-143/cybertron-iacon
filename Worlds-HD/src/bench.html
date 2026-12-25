@@ -1,0 +1,1029 @@
+<style>
+  #bench {
+    --accent: #94e5f0;
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    background: #0b111a;
+    font-size: 14px;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #bench:not([hidden]) ~ #status {
+    font-size: 12px;
+    padding: 9px 15px;
+    bottom: 35px;
+    left: 40%;
+  }
+  @media (max-width: 740px) and (min-height: 556px), (max-width: 559px) {
+    #bench:not([hidden]) ~ #status {
+      bottom: calc(min(43svh, 354px) + 57px);
+      left: 50%;
+    }
+  }
+  #bench :is(button, select, input) {
+    outline-offset: 2px;
+  }
+  #bench :disabled {
+    cursor: default;
+    opacity: 0.38;
+  }
+  #bench button:not(:disabled):hover {
+    background-color: #293848;
+  }
+  #bench canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+    outline: none;
+  }
+  #bench canvas:active {
+    cursor: grabbing;
+  }
+  #bench canvas:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  #bench button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  #bench select {
+    height: 38px;
+    color: #eaf2fa;
+    padding: 0 10px;
+    border-radius: 7px;
+    background: #17212e;
+    border: 1px solid #344253;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 14px;
+    text-overflow: ellipsis;
+  }
+  .benchBar,
+  .tray,
+  .benchRow,
+  .modelNav,
+  .partAxis,
+  .lookBar,
+  .benchReadout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .benchBar {
+    min-width: 0;
+    gap: 18px;
+    padding: 12px clamp(14px, 2vw, 36px);
+    border-bottom: 1px solid var(--edge);
+    background: #101620;
+  }
+  .benchBar h2 {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    gap: 11px;
+    font-size: 19px;
+    white-space: nowrap;
+  }
+  .benchBar h2 > svg {
+    color: var(--ice);
+  }
+  #assetScene {
+    width: 195px;
+  }
+  #deskBack,
+  #bench .roundIcon {
+    border: 1px solid #364454;
+    border-radius: 50%;
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+  }
+  #bench #assetDownload {
+    background: var(--accent);
+    color: #0c151e;
+    font-weight: 700;
+    padding: 0 17px;
+    min-height: 38px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  #bench #assetDownload:hover {
+    filter: brightness(1.09);
+  }
+  .benchBody {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 23vw, 360px);
+    min-height: 0;
+  }
+  .benchView {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 48% 45%, #304257, #152232 47%, #0b121d 91%);
+  }
+  #benchCanvas {
+    position: absolute;
+    inset: 0;
+    transition: opacity 0.15s;
+  }
+  .benchView.pending #benchCanvas {
+    opacity: 0;
+  }
+  .benchView.pending .benchReadout,
+  .benchView.pending .cornerHelp {
+    display: none;
+  }
+  #assetLoading {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #d3e3f0;
+    text-align: center;
+    font-size: 15px;
+    max-width: 84%;
+  }
+  .benchReadout {
+    position: absolute;
+    top: clamp(14px, 2vw, 30px);
+    left: clamp(16px, 2.2vw, 38px);
+    align-items: flex-start;
+    gap: 9px;
+    flex-direction: column;
+    pointer-events: none;
+    text-shadow: 0 2px 6px #070e17aa;
+  }
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  #assetForms {
+    display: flex;
+    gap: 2px;
+    border-radius: 8px;
+    border: 1px solid #49566470;
+    padding: 2px;
+    background: #0a111cde;
+    pointer-events: auto;
+  }
+  #assetForms button {
+    font-size: 13px;
+    min-height: 30px;
+    color: #ddeef2;
+    padding: 0 14px;
+  }
+  #assetForms button[aria-pressed='true'] {
+    color: #0c2230;
+    background: var(--accent);
+    border-radius: 5px;
+    font-weight: 700;
+  }
+  @media (max-width: 740px), (max-height: 500px) {
+    #assetForms button {
+      font-size: 12px;
+      min-height: 25px;
+      padding: 0 7px;
+    }
+    .identity {
+      gap: 7px;
+    }
+    .benchReadout:has(#assetForms:not([hidden])) {
+      gap: 3px;
+    }
+  }
+  .benchReadout strong {
+    font-size: clamp(22px, 2.3vw, 38px);
+    letter-spacing: 0.015em;
+    line-height: 1.15;
+  }
+  #assetIndex {
+    color: var(--accent);
+    font: 600 12px var(--mono);
+    letter-spacing: 0.139em;
+  }
+  #assetStats {
+    font-size: 12px;
+    color: #bbcbd9;
+  }
+  .cornerHelp {
+    position: absolute;
+    left: clamp(16px, 2.2vw, 38px);
+    bottom: 24px;
+    font-size: 12px;
+    color: #a6bacb;
+    pointer-events: none;
+  }
+  .assetTools {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 7px;
+  }
+  #bench .assetTools button {
+    border: 1px solid #43516199;
+    color: #dbe4ee;
+    border-radius: 50%;
+    background: #0d1723be;
+    width: 38px;
+    height: 38px;
+  }
+  #bench .assetTools button:hover {
+    background: #25384d;
+  }
+  #pin {
+    position: absolute;
+    pointer-events: none;
+    width: 12px;
+    height: 12px;
+    transform: translate(-50%, -50%);
+    background: var(--accent);
+    border: 2px solid #101826;
+    border-radius: 100%;
+    box-shadow:
+      0 0 0 2px #eefffe,
+      0 0 16px #051525;
+  }
+  .benchSettings {
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--edge);
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #384558 transparent;
+    padding: clamp(17px, 1.55vw, 29px);
+    background: #101822;
+  }
+  .benchSettings h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    color: #dfebf6;
+  }
+  .benchRow {
+    justify-content: space-between;
+  }
+  .benchSettings output {
+    color: #b8c7d8;
+    font: 13px var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .benchSettings .section {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 21px 0;
+    display: grid;
+    gap: 14px;
+    border-top: 1px solid #293545;
+  }
+  .benchSettings .section:first-child {
+    padding-top: 0;
+    border: none;
+  }
+  .benchSettings small {
+    color: #94a7bc;
+    font-size: 12px;
+    line-height: 1.68;
+  }
+  .modelNav select,
+  .partAxis input {
+    flex: 1;
+  }
+  #bench .modelNav button,
+  #bench .tray button {
+    border: 1px solid #304050;
+    height: 38px;
+  }
+  #bench .modelNav button {
+    padding: 0;
+    width: 36px;
+  }
+  .lookBar {
+    padding: 4px;
+    gap: 2px;
+    background: #080f19;
+    border-radius: 9px;
+  }
+  #bench .lookBar button {
+    flex: 1;
+    min-height: 32px;
+    color: #a7b9cb;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+  #bench .lookBar button[aria-pressed='true'] {
+    background: #344355;
+    color: white;
+  }
+  .partAxis {
+    min-width: 0;
+    height: 28px;
+  }
+  .partAxis span {
+    font: bold 13px var(--mono);
+    width: 18px;
+  }
+  .partAxis input[type='range'] {
+    min-width: 0;
+    width: 100%;
+  }
+  .partAxis input[type='number'] {
+    width: 58px;
+    padding: 3px 4px;
+    border: 1px solid #304050;
+    border-radius: 6px;
+    font: 13px var(--mono);
+    color: #d5e4f3;
+    background: #0b121d;
+    text-align: center;
+    appearance: textfield;
+  }
+  .partAxis input[type='number']::-webkit-inner-spin-button {
+    display: none;
+  }
+  .partAxis em {
+    margin-left: -5px;
+    font-style: normal;
+    color: #adbed0;
+  }
+  .benchSettings input[type='range'] {
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin: 0;
+    height: 22px;
+    touch-action: none;
+  }
+  #bench .history {
+    gap: 4px;
+  }
+  #bench .history button {
+    height: 32px;
+    width: 32px;
+    color: #dceaf9;
+  }
+  #bench .tray button {
+    flex: 1;
+    font-size: 13px;
+    color: #d1dfed;
+  }
+  #assetParts {
+    width: 100%;
+  }
+  .jointSet {
+    display: grid;
+    gap: 9px;
+  }
+  #bench #followAsset {
+    color: #b4e7f1;
+    gap: 6px;
+    border: 1px solid #354b5c;
+    padding: 0 12px;
+    min-height: 37px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #bench .poseBack {
+    cursor: pointer;
+    font-size: 14px;
+    color: #bbdeea;
+    white-space: nowrap;
+  }
+  #bench.frozen :is(.modelNav, .firstSection h3, #followAsset, #assetScene, .benchBar h2) {
+    display: none;
+  }
+  #bench:not(.frozen) .poseBack {
+    display: none;
+  }
+  #bench.frozen .benchSettings .firstSection {
+    padding-top: 0;
+  }
+  @media (max-width: 560px) {
+    #bench #followAsset {
+      padding: 0 5px;
+      font-size: 12px;
+      min-height: 34px;
+      min-width: 40px;
+    }
+    #bench #followAsset svg {
+      display: none;
+    }
+    #bench .benchBar #assetScene {
+      padding-inline: 6px;
+      font-size: 12px;
+    }
+    #bench .benchBar {
+      gap: 6px;
+      padding-inline: 10px;
+    }
+    #bench #assetDownload {
+      padding: 0 8px;
+    }
+  }
+  .foldInfo {
+    margin-top: -8px;
+  }
+  @media (min-width: 741px) and (max-width: 1120px) {
+    .tools #help span {
+      display: none;
+    }
+    .tools #help {
+      width: 38px;
+      padding: 0;
+    }
+  }
+  @media (max-width: 965px) {
+    .tools #prompts span {
+      display: none;
+    }
+    .tools #prompts {
+      padding: 0;
+      width: 38px;
+    }
+  }
+  @media (max-width: 920px) and (min-width: 740px) {
+    .tools #openBench span {
+      display: inline;
+    }
+    .tools #openBench {
+      width: auto;
+      padding: 0 9px;
+    }
+  }
+  @media (max-width: 575px) {
+    .tools #help span {
+      display: none;
+    }
+    .tools #help {
+      width: 34px;
+    }
+    .tools #openBench span {
+      display: inline;
+    }
+    .tools #openBench {
+      padding: 0 8px;
+    }
+  }
+  @media (max-width: 359px) {
+    .tools #openBench span {
+      display: none;
+    }
+    .tools #openBench {
+      width: 34px;
+      padding: 0;
+    }
+    .tools {
+      gap: 2px;
+    }
+  }
+  @media (max-height: 780px), (max-width: 940px) {
+    .benchSettings {
+      padding: 15px;
+    }
+    .benchSettings .section {
+      padding: 13px 0;
+      gap: 9px;
+    }
+    .benchBar {
+      padding: 9px 15px;
+      gap: 13px;
+    }
+    .jointSet {
+      gap: 6px;
+    }
+    .cornerHelp {
+      font-size: 11px;
+      bottom: 17px;
+    }
+    .benchReadout {
+      gap: 6px;
+    }
+  }
+  @media (max-width: 940px) {
+    .benchBody {
+      grid-template-columns: minmax(0, 1fr) 260px;
+    }
+    .benchSettings {
+      padding: 14px;
+    }
+    .benchBar h2 {
+      font-size: 16px;
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    #assetForms {
+      display: flex;
+      gap: 2px;
+      border-radius: 8px;
+      border: 1px solid #49566470;
+      padding: 2px;
+      background: #0a111cde;
+      pointer-events: auto;
+    }
+    #assetForms button {
+      font-size: 13px;
+      min-height: 30px;
+      color: #ddeef2;
+      padding: 0 14px;
+    }
+    #assetForms button[aria-pressed='true'] {
+      color: #0c2230;
+      background: var(--accent);
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    @media (max-width: 740px), (max-height: 500px) {
+      #assetForms button {
+        font-size: 12px;
+        min-height: 25px;
+        padding: 0 7px;
+      }
+      .identity {
+        gap: 7px;
+      }
+      .benchReadout:has(#assetForms:not([hidden])) {
+        gap: 3px;
+      }
+    }
+    .benchReadout strong {
+      font-size: 20px;
+    }
+    .cornerHelp {
+      max-width: 70%;
+    }
+  }
+  @media (max-width: 740px) {
+    .benchBar {
+      gap: 9px;
+      padding: 9px 12px;
+    }
+    .benchBar h2 {
+      display: none;
+    }
+    #assetScene {
+      flex: 1;
+      max-width: 230px;
+    }
+    .benchBar select,
+    #bench #assetDownload {
+      height: 36px;
+      min-height: 36px;
+      font-size: 13px;
+    }
+    #bench #assetDownload {
+      padding: 0 11px;
+      gap: 5px;
+    }
+    #bench #assetDownload span {
+      display: none;
+    }
+    .benchReadout {
+      left: 13px;
+      top: 12px;
+      gap: 6px;
+    }
+    #assetIndex {
+      font-size: 10px;
+    }
+    #assetStats {
+      font-size: 11px;
+    }
+    .assetTools {
+      right: 12px;
+      top: 11px;
+      flex-direction: column;
+    }
+    #bench .assetTools button {
+      height: 34px;
+      width: 34px;
+    }
+    .cornerHelp {
+      display: none;
+    }
+  }
+  @media (max-width: 740px) and (min-height: 556px), (max-width: 559px) {
+    .benchBody {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(195px, 1fr) min(43svh, 354px);
+    }
+    .benchSettings {
+      border-left: 0;
+      border-top: 1px solid #303f51;
+      padding: 12px 16px 20px;
+    }
+    .benchSettings .section {
+      gap: 9px;
+      padding: 9px 0;
+    }
+    .benchSettings .firstSection h3,
+    .foldInfo {
+      display: none;
+    }
+    #bench .lookBar {
+      position: absolute;
+      z-index: 2;
+      top: calc(100% - min(43svh, 354px) - env(safe-area-inset-bottom) - 49px);
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px;
+      min-width: 179px;
+      background: #0b131ecc;
+    }
+    #bench .lookBar button {
+      min-height: 30px;
+      white-space: nowrap;
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    #assetForms {
+      display: flex;
+      gap: 2px;
+      border-radius: 8px;
+      border: 1px solid #49566470;
+      padding: 2px;
+      background: #0a111cde;
+      pointer-events: auto;
+    }
+    #assetForms button {
+      font-size: 13px;
+      min-height: 30px;
+      color: #ddeef2;
+      padding: 0 14px;
+    }
+    #assetForms button[aria-pressed='true'] {
+      color: #0c2230;
+      background: var(--accent);
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    @media (max-width: 740px), (max-height: 500px) {
+      #assetForms button {
+        font-size: 12px;
+        min-height: 25px;
+        padding: 0 7px;
+      }
+      .identity {
+        gap: 7px;
+      }
+      .benchReadout:has(#assetForms:not([hidden])) {
+        gap: 3px;
+      }
+    }
+    .benchReadout strong {
+      font-size: 18px;
+    }
+    .benchReadout {
+      pointer-events: none;
+    }
+    .benchView #benchCanvas {
+      inset: 43px 0 34px;
+    }
+    .jointSet {
+      gap: 5px;
+    }
+    .benchSettings .partAxis {
+      height: 27px;
+    }
+    #bench #assetParts {
+      height: 34px;
+    }
+    .benchSettings .section:last-child {
+      gap: 7px;
+    }
+    .benchSettings .section:last-child small {
+      line-height: 1.43;
+    }
+    .benchSettings .modelNav select,
+    #bench .modelNav button {
+      height: 35px;
+    }
+    .benchSettings .gapRow {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+    }
+    .gapRow .benchRow {
+      gap: 11px;
+    }
+    #assetGap {
+      width: 100%;
+    }
+    #bench .tray button {
+      height: 34px;
+    }
+  }
+  @media (max-height: 510px) and (min-width: 560px) {
+    .benchBar {
+      padding: 6px 12px;
+    }
+    .benchBar h2 {
+      display: none;
+    }
+    .benchSettings {
+      padding: 9px 13px;
+    }
+    .benchBody {
+      grid-template-columns: minmax(0, 1fr) 236px;
+    }
+    .benchSettings .section {
+      gap: 8px;
+      padding: 8px 0;
+    }
+    .benchSettings .firstSection h3,
+    .foldInfo,
+    .cornerHelp {
+      display: none;
+    }
+    .benchReadout {
+      top: 10px;
+      left: 13px;
+    }
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    #assetForms {
+      display: flex;
+      gap: 2px;
+      border-radius: 8px;
+      border: 1px solid #49566470;
+      padding: 2px;
+      background: #0a111cde;
+      pointer-events: auto;
+    }
+    #assetForms button {
+      font-size: 13px;
+      min-height: 30px;
+      color: #ddeef2;
+      padding: 0 14px;
+    }
+    #assetForms button[aria-pressed='true'] {
+      color: #0c2230;
+      background: var(--accent);
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    @media (max-width: 740px), (max-height: 500px) {
+      #assetForms button {
+        font-size: 12px;
+        min-height: 25px;
+        padding: 0 7px;
+      }
+      .identity {
+        gap: 7px;
+      }
+      .benchReadout:has(#assetForms:not([hidden])) {
+        gap: 3px;
+      }
+    }
+    .benchReadout strong {
+      font-size: 16px;
+    }
+    .assetTools {
+      top: 10px;
+      right: 11px;
+    }
+    #assetStats {
+      font-size: 10px;
+    }
+  }
+  @media (max-height: 468px) and (max-width: 559px) {
+    #bench {
+      overflow-y: auto;
+    }
+    .benchBody {
+      grid-template-rows: 260px 305px;
+      overflow-y: auto;
+    }
+    #bench .lookBar {
+      position: static;
+      transform: none;
+    }
+  }
+  #rigModes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid #304354;
+    border-radius: 9px;
+    background: #0b121d;
+  }
+  #bench #rigModes button {
+    gap: 6px;
+    font-size: 13px;
+    color: #c5d5e6;
+    min-height: 32px;
+  }
+  #bench #rigModes svg {
+    width: 15px;
+    height: 15px;
+  }
+  #bench #rigModes [aria-pressed='true'] {
+    background: #233e4b;
+    color: #a6f3ff;
+  }
+  #bench.frozen #rigModes,
+  #bench:not(.animated) #playback,
+  #bench.animated :is(.gapRow, .poseSettings) {
+    display: none;
+  }
+  #bench #clipToggle,
+  #bench #clipRestart {
+    height: 36px;
+    min-width: 37px;
+    border: 1px solid #35495e;
+    font-size: 13px;
+  }
+  #bench #clipToggle {
+    flex: 1;
+    background: #263f4f;
+    color: #b6f0ff;
+    gap: 5px;
+  }
+  #bench #clipToggle svg,
+  #bench #clipRestart svg {
+    width: 16px;
+    height: 16px;
+  }
+  #bench #clipRate {
+    width: 76px;
+    height: 36px;
+    font: 13px var(--mono);
+    padding-inline: 7px;
+  }
+  #bench #clipTime {
+    font-size: 12px;
+    color: #aed6e3;
+  }
+  #bench #clipLine {
+    margin: 0;
+    accent-color: var(--accent);
+    width: 100%;
+    cursor: pointer;
+  }
+  #bench #clipInfo {
+    color: #c4d5e6;
+    line-height: 1.68;
+    font-size: 13px;
+  }
+  #bench #clipLabel {
+    color: #a6f3ff;
+    font-size: 14px;
+  }
+  @media (max-height: 510px) and (min-width: 560px) {
+    #bench #rigModes button {
+      min-height: 27px;
+      font-size: 12px;
+    }
+    #bench #clipTime {
+      font-size: 11px;
+    }
+    #playback small {
+      display: none;
+    }
+  }
+</style>
+<section id="bench" hidden aria-label="角色模型库">
+  <div class="benchBar">
+    <button id="deskBack" title="返回场景库" aria-label="返回场景库">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6" /></svg>
+    </button>
+    <h2>
+      <svg viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5" /></svg>模型库
+    </h2>
+    <button class="poseBack">返回跟随</button>
+    <select id="assetScene" aria-label="模型所属场景"></select>
+    <button id="followAsset" disabled title="进入场景跟随这个角色" aria-label="进入场景跟随这个角色">
+      <svg viewBox="0 0 24 24">
+        <path d="M8 3H3V8M16 3H21V8M3 16V21H8M21 16V21H16M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12" /></svg
+      >跟随
+    </button>
+    <button id="assetDownload" disabled>
+      <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 16v4h16v-4" /></svg><span>下载</span>GLB
+    </button>
+  </div>
+  <div class="benchBody">
+    <div class="benchView pending" id="assetView">
+      <div id="benchCanvas"></div>
+      <div class="benchReadout" role="status">
+        <div id="assetIndex"></div>
+        <div class="identity">
+          <strong id="assetName"></strong>
+          <div role="group" aria-label="选择形态" id="assetForms" hidden>
+            <button data-form="0"></button><button data-form="1"></button>
+          </div>
+        </div>
+        <div id="assetStats"></div>
+      </div>
+      <div class="assetTools">
+        <button id="assetHome" title="复位视角" aria-label="复位视角">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        </button>
+        <button id="assetFocus" title="靠近所选部件" aria-label="靠近所选部件" disabled>
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="6.5" />
+            <path d="m15 15 6 6M7 10h6m-3-3v6" />
+          </svg>
+        </button>
+      </div>
+      <span id="pin" hidden></span>
+      <div id="assetLoading" role="status">正在读取模型</div>
+      <span class="cornerHelp">拖动旋转　滚轮缩放　右键平移　单击选择部件</span>
+    </div>
+    <div class="benchSettings" aria-label="模型设置">
+      <div class="section firstSection">
+        <h3>角色</h3>
+        <div class="modelNav">
+          <button id="prevModel" aria-label="上一个模型" title="上一个模型">
+            <svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></svg>
+          </button>
+          <select id="assetRole" aria-label="角色"></select>
+          <button id="nextModel" aria-label="下一个模型" title="下一个模型">
+            <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></svg>
+          </button>
+        </div>
+        <div id="rigModes" role="group" aria-label="模型类型">
+          <button id="stillMode" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><path d="m5 5 14 0M5 12h14M5 19h14M9 2v6M15 9v6M10 16v6" /></svg>调姿
+          </button>
+          <button id="motionMode" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Zm-5 0v14" /></svg>动作
+          </button>
+        </div>
+        <div class="lookBar" role="group" aria-label="查看材质">
+          <button data-look="0" aria-pressed="true">材质</button>
+          <button data-look="1" aria-pressed="false">素模</button>
+          <button data-look="2" aria-pressed="false">线框</button>
+        </div>
+      </div>
+      <div id="playback" class="section">
+        <div class="benchRow">
+          <h3 id="clipLabel">动作预览</h3>
+          <output id="clipTime" for="clipLine">0.00 s</output>
+        </div>
+        <input type="range" id="clipLine" min="0" max="1" step="any" value="0" aria-label="动作时间" />
+        <div class="benchRow">
+          <button id="clipRestart" title="从头播放" aria-label="从头播放">
+            <svg viewBox="0 0 24 24"><path d="M5 4v16M19 5 8 12l11 7Z" /></svg>
+          </button>
+          <button id="clipToggle" aria-label="播放动作">
+            <svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z" /></svg><span>播放</span>
+          </button>
+          <select id="clipRate" aria-label="播放速度">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+          </select>
+        </div>
+        <div id="clipInfo"></div>
+        <small>拖动时间轴查看动作细节。下载的 GLB 内含当前原始动作，手动调姿保留在「调姿」中。</small>
+      </div>
+      <div class="section gapRow">
+        <div class="benchRow">
+          <h3>分解视图</h3>
+          <output id="gapPercent" for="assetGap">0%</output>
+        </div>
+        <input type="range" id="assetGap" min="0" max="100" value="0" aria-label="临时分解程度" />
+        <small class="foldInfo">查看内部结构，下载时自动合拢。</small>
+      </div>
+      <div class="section poseSettings">
+        <div class="benchRow">
+          <h3>关节角度</h3>
+          <div class="benchRow history">
+            <button id="poseUndo" disabled title="撤销" aria-label="撤销">
+              <svg viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11c7 0 7 10 0 10h-3" /></svg>
+            </button>
+            <button id="poseRedo" disabled title="重做" aria-label="重做">
+              <svg viewBox="0 0 24 24"><path d="m16 5 5 5-5 5m5-5H10c-7 0-7 10 0 10h3" /></svg>
+            </button>
+          </div>
+        </div>
+        <select id="assetParts" aria-label="选择关节"></select>
+        <div class="jointSet" id="jointAxes"></div>
+        <div class="tray">
+          <button id="jointReset" disabled>复原部件</button><button id="poseReset" disabled>复原全部</button>
+        </div>
+        <small id="benchHint">点选模型或在列表中选部件，拖动滑杆调节角度。</small>
+      </div>
+    </div>
+  </div>
+</section>
